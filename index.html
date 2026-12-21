@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HARMONIX — Collaborative Session Studio</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#090b10',
+              surface: '#11141d',
+              panel: '#0d1017',
+              border: '#202636',
+              accent: '#6366f1',
+              emerald: '#10b981',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090b10;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(99, 102, 241, 0.12), transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.08), transparent 38%);
+    }
+    .glass {
+      background: rgba(17, 20, 29, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #252c40;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #333d57;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 font-sans antialiased">
+
+  <!-- =========================================================
+       VIEW 1: JOIN PAGE
+       ========================================================= -->
+  <div id="joinView" class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-md mx-auto">
+
+      <!-- Brand Header -->
+      <div class="text-center mb-6 sm:mb-8">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 mb-3 shadow-lg shadow-indigo-500/10">
+          <svg class="w-6 h-6 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+          </svg>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">HARMONIX</h1>
+        <p class="text-sm text-slate-400 mt-1">Session Lobby &middot; Join or Start a Studio Room</p>
+      </div>
+
+      <!-- Join Card -->
+      <section class="glass border border-studio-border rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/50">
+
+        <!-- Inline Error Banner -->
+        <div id="joinErrorBanner" class="hidden mb-5 rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-sm text-rose-300 flex items-start gap-2.5" role="alert">
+          <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+          <span id="joinErrorText">Please check your session details.</span>
+        </div>
+
+        <form id="joinForm" class="space-y-5" novalidate>
+
+          <!-- 1. Session ID (strictly 6 digits, 100000-999999) -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="sessionIdInput" class="text-sm font-medium text-slate-200">ID</label>
+              <button
+                type="button"
+                id="generateIdBtn"
+                class="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1 cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Generate
+              </button>
+            </div>
+            <div class="relative">
+              <input
+                id="sessionIdInput"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                autocomplete="off"
+                placeholder="100000"
+                class="w-full rounded-xl bg-studio-panel border border-studio-border px-4 py-3 text-white font-mono text-base tracking-widest placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all"
+              />
+              <span id="idCharCounter" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-500">0/6</span>
+            </div>
+            <p id="idFieldError" class="hidden mt-1.5 text-xs text-rose-400"></p>
+          </div>
+
+          <!-- 2. Username (uniquely generated faded placeholder) -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="usernameInput" class="text-sm font-medium text-slate-200">Username</label>
+              <button
+                type="button"
+                id="generateUserBtn"
+                class="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1 cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Generate
+              </button>
+            </div>
+            <input
+              id="usernameInput"
+              type="text"
+              autocomplete="off"
+              placeholder="user_8f2a9c1b"
+              class="w-full rounded-xl bg-studio-panel border border-studio-border px-4 py-3 text-white text-sm placeholder-slate-500/70 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all"
+            />
+            <p class="mt-1.5 text-xs text-slate-500">Leave blank to join with the faded username above.</p>
+            <p id="usernameFieldError" class="hidden mt-1 text-xs text-rose-400"></p>
+          </div>
+
+          <!-- 3. Already Taken (live chips + collision indicator) -->
+          <div class="rounded-2xl bg-studio-panel/80 border border-studio-border/80 p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Already taken</span>
+              <span id="joinMemberCount" class="text-xs font-mono text-slate-500">0 active</span>
+            </div>
+            <div id="takenChips" class="flex flex-wrap gap-2 min-h-[28px] items-center"></div>
+          </div>
+
+          <!-- 4. Private Session ID (optional) -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="privateKeyInput" class="text-sm font-medium text-slate-200">
+                Private Session ID
+                <span class="text-xs font-normal text-slate-500 ml-1">(optional)</span>
+              </label>
+              <span id="joinModeBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                Public
+              </span>
+            </div>
+            <input
+              id="privateKeyInput"
+              type="password"
+              autocomplete="new-password"
+              placeholder="Leave blank — Anyone can join"
+              class="w-full rounded-xl bg-studio-panel border border-studio-border px-4 py-3 text-white text-sm placeholder-slate-500/70 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all"
+            />
+            <p id="privateKeyHint" class="mt-1.5 text-xs text-slate-500">
+              No key entered: joins/starts a <span class="text-emerald-400">Public</span> session.
+            </p>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-semibold py-3.5 px-4 shadow-lg shadow-indigo-600/25 transition-all cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>Join Session</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </form>
+      </section>
+
+      <p class="text-center text-xs text-slate-600 mt-6">
+        HARMONIX &middot; <span class="font-mono">com.harmonix.session</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VIEW 2: MAIN SESSION PAGE (WORKSPACE)
+       ========================================================= -->
+  <div id="sessionView" class="hidden h-screen flex flex-col overflow-hidden">
+
+    <!-- Top Navigation Bar -->
+    <header class="shrink-0 glass border-b border-studio-border px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3 z-20">
+      <!-- Brand + Active Session Meta -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center">
+            <svg class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+            </svg>
+          </div>
+          <span class="font-bold tracking-tight text-white hidden sm:inline">HARMONIX</span>
+        </div>
+
+        <div class="h-5 w-px bg-studio-border hidden sm:block"></div>
+
+        <!-- Session ID Pill -->
+        <div class="flex items-center gap-2 rounded-xl bg-studio-panel border border-studio-border px-3 py-1.5">
+          <span class="text-[11px] uppercase tracking-wider text-slate-500">ID</span>
+          <span id="navSessionId" class="font-mono text-sm font-semibold text-white tracking-wider">------</span>
+        </div>
+
+        <!-- Public / Private Badge -->
+        <span id="navModeBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+          Public
+        </span>
+      </div>
+
+      <!-- Right Controls: Status, Current User, Protocol Toggle, Leave -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Connection Status -->
+        <div id="connStatusPill" class="flex items-center gap-2 rounded-full bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 text-xs font-medium text-emerald-300">
+          <span id="connStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="connStatusText">Connected</span>
+        </div>
+
+        <!-- Current User Badge -->
+        <div class="hidden md:flex items-center gap-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 px-3 py-1 text-xs font-mono text-indigo-300">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span id="navUsername">user</span>
+        </div>
+
+        <!-- Toggle Protocol Frame Drawer -->
+        <button
+          type="button"
+          id="toggleFramesBtn"
+          class="rounded-xl bg-studio-panel hover:bg-slate-800 border border-studio-border px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"
+        >
+          <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>Frames</span>
+        </button>
+
+        <!-- Leave Session -->
+        <button
+          type="button"
+          id="leaveSessionBtn"
+          class="rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:text-rose-200 transition-colors cursor-pointer"
+        >
+          Leave Session
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Responsive Workspace -->
+    <div class="flex-1 flex overflow-hidden min-h-0">
+
+      <!-- Left Sidebar: Active Members -->
+      <aside class="hidden md:flex md:w-64 lg:w-72 shrink-0 flex-col bg-studio-surface border-r border-studio-border">
+        <div class="p-4 border-b border-studio-border flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Members in Session</h2>
+            <p id="sidebarMemberCount" class="text-xs text-slate-500 mt-0.5 font-mono">0 online</p>
+          </div>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        </div>
+
+        <div id="sidebarMemberList" class="flex-1 overflow-y-auto p-3 space-y-1.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Simulate Member Join/Leave -->
+        <div class="p-3 border-t border-studio-border grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            id="simJoinBtn"
+            class="rounded-lg bg-studio-panel hover:bg-slate-800 border border-studio-border py-2 px-2 text-xs font-medium text-emerald-300 transition-colors cursor-pointer"
+          >
+            + Sim Join
+          </button>
+          <button
+            type="button"
+            id="simLeaveBtn"
+            class="rounded-lg bg-studio-panel hover:bg-slate-800 border border-studio-border py-2 px-2 text-xs font-medium text-rose-300 transition-colors cursor-pointer"
+          >
+            &minus; Sim Leave
+          </button>
+        </div>
+      </aside>
+
+      <!-- Center Workspace: Live Session Chat -->
+      <main class="flex-1 flex flex-col min-w-0 bg-studio-bg">
+        <!-- Mobile Member Strip -->
+        <div class="md:hidden shrink-0 border-b border-studio-border bg-studio-surface px-3 py-2 flex items-center gap-2 overflow-x-auto">
+          <span class="text-[10px] uppercase tracking-wider text-slate-500 shrink-0">Members:</span>
+          <div id="mobileMemberChips" class="flex items-center gap-1.5"></div>
+        </div>
+
+        <!-- Chat Messages Stream -->
+        <div id="chatStream" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3">
+          <!-- Messages rendered dynamically -->
+        </div>
+
+        <!-- Composer Bar -->
+        <div class="shrink-0 border-t border-studio-border bg-studio-surface p-3 sm:p-4">
+          <form id="chatForm" class="flex flex-col sm:flex-row gap-2.5">
+            <select
+              id="targetSelect"
+              aria-label="Message recipient"
+              class="sm:w-44 rounded-xl bg-studio-panel border border-studio-border px-3 py-2.5 text-sm text-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500"
+            >
+              <option value="EVERYONE">To: Everyone</option>
+            </select>
+            <div class="flex-1 flex gap-2">
+              <input
+                id="chatInput"
+                type="text"
+                autocomplete="off"
+                placeholder="Type a message or cue (e.g. 'Sync at bar 16')..."
+                class="flex-1 rounded-xl bg-studio-panel border border-studio-border px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500"
+              />
+              <button
+                type="submit"
+                class="rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-4 sm:px-5 py-2.5 text-sm transition-colors cursor-pointer shrink-0 flex items-center gap-1.5"
+              >
+                <span>Send</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+
+      <!-- Toggleable Right Drawer: Framed Protocol Inspector -->
+      <aside id="frameDrawer" class="hidden w-full sm:w-80 lg:w-96 shrink-0 flex-col bg-studio-panel border-l border-studio-border">
+        <div class="p-3.5 border-b border-studio-border flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Protocol Frame Log</h2>
+            <p class="text-[11px] font-mono text-slate-500 mt-0.5">TYPE|ID|SENDER|TARGET|SEQ|TS|PAYLOAD</p>
+          </div>
+          <button
+            type="button"
+            id="clearFramesBtn"
+            class="text-[11px] text-slate-500 hover:text-slate-300 px-2 py-1 rounded-lg hover:bg-slate-800 cursor-pointer"
+          >
+            Clear
+          </button>
+        </div>
+        <div id="frameLog" class="flex-1 overflow-y-auto p-3 space-y-2 font-mono text-[11px] leading-relaxed">
+          <!-- Encoded frames rendered dynamically -->
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Audio-Visual / Sync Telemetry Strip -->
+    <footer class="shrink-0 border-t border-studio-border bg-studio-surface px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-4 flex-wrap">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-500">Latency</span>
+          <span id="latencyReadout" class="font-mono font-semibold text-emerald-400">18 ms</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-slate-500">Clock Offset</span>
+          <span id="clockOffsetReadout" class="font-mono font-semibold text-indigo-300">+2.4 ms</span>
+        </div>
+        <div class="hidden sm:flex items-center gap-2">
+          <span class="text-slate-500">Last Seq</span>
+          <span id="seqReadout" class="font-mono text-slate-300">#0</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="pingBtn"
+          class="rounded-lg bg-studio-panel hover:bg-slate-800 border border-studio-border px-3 py-1.5 font-mono text-[11px] font-medium text-indigo-300 hover:text-indigo-200 transition-colors cursor-pointer"
+        >
+          PING
+        </button>
+        <button
+          type="button"
+          id="reconnectBtn"
+          class="rounded-lg bg-studio-panel hover:bg-slate-800 border border-studio-border px-3 py-1.5 text-[11px] font-medium text-amber-300 hover:text-amber-200 transition-colors cursor-pointer"
+        >
+          Simulate Reconnect
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================
+    // SHARED STATE (mirrors com.harmonix.session.SessionChatCore)
+    // =========================================================
+    const state = {
+      activeMembers: new Set(['alice', 'bob', 'maestro_k']),
+      simPool: ['synth_wave', 'drummer_x', 'nova_audio', 'bassline_7', 'echo_lab', 'vibe_ctrl'],
+      session: null, // { id, username, isPublic, privateKey }
+      seq: 0,
+      connected: true,
+      reconnecting: false,
+      latencyMs: 18,
+      clockOffsetMs: 2.4,
+      frames: [],
+      messages: [],
+    };
+
+    // =========================================================
+    // DOM REFERENCES
+    // =========================================================
+    const joinView = document.getElementById('joinView');
+    const sessionView = document.getElementById('sessionView');
+
+    // Join View Elements
+    const joinForm = document.getElementById('joinForm');
+    const sessionIdInput = document.getElementById('sessionIdInput');
+    const idCharCounter = document.getElementById('idCharCounter');
+    const generateIdBtn = document.getElementById('generateIdBtn');
+    const idFieldError = document.getElementById('idFieldError');
+    const usernameInput = document.getElementById('usernameInput');
+    const generateUserBtn = document.getElementById('generateUserBtn');
+    const usernameFieldError = document.getElementById('usernameFieldError');
+    const takenChips = document.getElementById('takenChips');
+    const joinMemberCount = document.getElementById('joinMemberCount');
+    const privateKeyInput = document.getElementById('privateKeyInput');
+    const joinModeBadge = document.getElementById('joinModeBadge');
+    const privateKeyHint = document.getElementById('privateKeyHint');
+    const joinErrorBanner = document.getElementById('joinErrorBanner');
+    const joinErrorText = document.getElementById('joinErrorText');
+
+    // Session View Elements
+    const navSessionId = document.getElementById('navSessionId');
+    const navModeBadge = document.getElementById('navModeBadge');
+    const navUsername = document.getElementById('navUsername');
+    const connStatusPill = document.getElementById('connStatusPill');
+    const connStatusDot = document.getElementById('connStatusDot');
+    const connStatusText = document.getElementById('connStatusText');
+    const toggleFramesBtn = document.getElementById('toggleFramesBtn');
+    const leaveSessionBtn = document.getElementById('leaveSessionBtn');
+
+    const sidebarMemberList = document.getElementById('sidebarMemberList');
+    const sidebarMemberCount = document.getElementById('sidebarMemberCount');
+    const mobileMemberChips = document.getElementById('mobileMemberChips');
+    const simJoinBtn = document.getElementById('simJoinBtn');
+    const simLeaveBtn = document.getElementById('simLeaveBtn');
+
+    const chatStream = document.getElementById('chatStream');
+    const chatForm = document.getElementById('chatForm');
+    const targetSelect = document.getElementById('targetSelect');
+    const chatInput = document.getElementById('chatInput');
+
+    const frameDrawer = document.getElementById('frameDrawer');
+    const frameLog = document.getElementById('frameLog');
+    const clearFramesBtn = document.getElementById('clearFramesBtn');
+
+    const latencyReadout = document.getElementById('latencyReadout');
+    const clockOffsetReadout = document.getElementById('clockOffsetReadout');
+    const seqReadout = document.getElementById('seqReadout');
+    const pingBtn = document.getElementById('pingBtn');
+    const reconnectBtn = document.getElementById('reconnectBtn');
+
+    // =========================================================
+    // HELPERS & GENERATORS
+    // =========================================================
+    function generateSessionId() {
+      return String(100000 + Math.floor(Math.random() * 900000));
+    }
+
+    function generateUsername() {
+      const hex = '0123456789abcdef';
+      for (let i = 0; i < 1000; i++) {
+        let suffix = '';
+        for (let j = 0; j < 8; j++) suffix += hex[Math.floor(Math.random() * 16)];
+        const candidate = `user_${suffix}`;
+        if (!state.activeMembers.has(candidate)) return candidate;
+      }
+      return `user_${Date.now().toString(16).slice(-8)}`;
+    }
+
+    function escapeWire(str) {
+      return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\|/g, '\\|')
+        .replace(/\n/g, '\\n');
+    }
+
+    function formatTime(epochMs) {
+      return new Date(epochMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    // Record a framed protocol line matching SessionChatCore.Frame
+    function recordFrame(type, sender, target, payload, direction = 'OUT') {
+      state.seq += 1;
+      const ts = Date.now();
+      const id = state.session ? state.session.id : '000000';
+      const encoded = `${type}|${id}|${escapeWire(sender)}|${escapeWire(target)}|${state.seq}|${ts}|${escapeWire(payload)}`;
+      state.frames.push({ direction, type, encoded, ts });
+      if (state.frames.length > 100) state.frames.shift();
+      seqReadout.textContent = `#${state.seq}`;
+      renderFrameLog();
+      return state.seq;
+    }
+
+    function pushChatMessage({ sender, target = 'EVERYONE', text, kind = 'chat', seq = null }) {
+      state.messages.push({ sender, target, text, kind, seq, ts: Date.now() });
+      renderChatStream();
+    }
+
+    // =========================================================
+    // RENDERERS — JOIN VIEW
+    // =========================================================
+    function renderTakenChips() {
+      const entered = usernameInput.value.trim();
+      const members = Array.from(state.activeMembers).sort();
+      joinMemberCount.textContent = `${members.length} active`;
+      takenChips.innerHTML = '';
+
+      if (members.length === 0) {
+        const empty = document.createElement('span');
+        empty.className = 'text-xs text-slate-500 italic';
+        empty.textContent = 'No members in session yet';
+        takenChips.appendChild(empty);
+        return;
+      }
+
+      members.forEach((name) => {
+        const isCollision = entered && name.toLowerCase() === entered.toLowerCase();
+        const chip = document.createElement('span');
+        chip.className = isCollision
+          ? 'inline-flex items-center gap-1.5 rounded-full bg-rose-500/20 border border-rose-500/50 px-2.5 py-1 text-xs font-mono text-rose-200'
+          : 'inline-flex items-center gap-1.5 rounded-full bg-slate-800/90 border border-slate-700/80 px-2.5 py-1 text-xs font-mono text-slate-300';
+        const dot = document.createElement('span');
+        dot.className = isCollision ? 'w-1.5 h-1.5 rounded-full bg-rose-400' : 'w-1.5 h-1.5 rounded-full bg-indigo-400';
+        chip.appendChild(dot);
+        chip.appendChild(document.createTextNode(name));
+        takenChips.appendChild(chip);
+      });
+    }
+
+    function updateJoinModeBadge() {
+      const hasKey = privateKeyInput.value.trim().length > 0;
+      if (hasKey) {
+        joinModeBadge.textContent = 'Private';
+        joinModeBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25';
+        privateKeyHint.textContent = 'Private mode enabled: members need this key to join.';
+      } else {
+        joinModeBadge.textContent = 'Public';
+        joinModeBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25';
+        privateKeyHint.innerHTML = 'No key entered: joins/starts a <span class="text-emerald-400">Public</span> session.';
+      }
+    }
+
+    function clearJoinErrors() {
+      joinErrorBanner.classList.add('hidden');
+      idFieldError.classList.add('hidden');
+      usernameFieldError.classList.add('hidden');
+      sessionIdInput.classList.remove('border-rose-500');
+      usernameInput.classList.remove('border-rose-500');
+    }
+
+    // =========================================================
+    // RENDERERS — SESSION WORKSPACE
+    // =========================================================
+    function setConnectionStatus(status) {
+      if (status === 'connected') {
+        state.connected = true;
+        connStatusPill.className = 'flex items-center gap-2 rounded-full bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 text-xs font-medium text-emerald-300';
+        connStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        connStatusText.textContent = 'Connected';
+      } else if (status === 'reconnecting') {
+        state.connected = false;
+        connStatusPill.className = 'flex items-center gap-2 rounded-full bg-amber-500/10 border border-amber-500/25 px-3 py-1 text-xs font-medium text-amber-300';
+        connStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+        connStatusText.textContent = 'Reconnecting...';
+      } else if (status === 'syncing') {
+        state.connected = false;
+        connStatusPill.className = 'flex items-center gap-2 rounded-full bg-indigo-500/10 border border-indigo-500/25 px-3 py-1 text-xs font-medium text-indigo-300';
+        connStatusDot.className = 'w-2 h-2 rounded-full bg-indigo-400 animate-pulse';
+        connStatusText.textContent = 'Syncing clocks...';
+      }
+    }
+
+    function renderMembers() {
+      const members = Array.from(state.activeMembers).sort();
+      const me = state.session ? state.session.username : null;
+      sidebarMemberCount.textContent = `${members.length} online`;
+
+      // Desktop sidebar
+      sidebarMemberList.innerHTML = '';
+      members.forEach((name) => {
+        const isMe = name === me;
+        const row = document.createElement('div');
+        row.className = isMe
+          ? 'flex items-center justify-between rounded-xl bg-indigo-500/10 border border-indigo-500/25 px-3 py-2'
+          : 'flex items-center justify-between rounded-xl hover:bg-studio-panel px-3 py-2 transition-colors';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2.5 min-w-0';
+        const dot = document.createElement('span');
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+        const label = document.createElement('span');
+        label.className = `text-sm font-mono truncate ${isMe ? 'text-indigo-200 font-semibold' : 'text-slate-200'}`;
+        label.textContent = name;
+        left.appendChild(dot);
+        left.appendChild(label);
+        row.appendChild(left);
+
+        if (isMe) {
+          const you = document.createElement('span');
+          you.className = 'text-[10px] uppercase tracking-wider font-semibold text-indigo-300';
+          you.textContent = 'You';
+          row.appendChild(you);
+        }
+        sidebarMemberList.appendChild(row);
+      });
+
+      // Mobile horizontal chip strip
+      mobileMemberChips.innerHTML = '';
+      members.forEach((name) => {
+        const chip = document.createElement('span');
+        const isMe = name === me;
+        chip.className = isMe
+          ? 'text-[11px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-500/30 shrink-0'
+          : 'text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 shrink-0';
+        chip.textContent = name;
+        mobileMemberChips.appendChild(chip);
+      });
+
+      // Recipient selector dropdown
+      const currentTarget = targetSelect.value;
+      targetSelect.innerHTML = '<option value="EVERYONE">To: Everyone</option>';
+      members.forEach((name) => {
+        if (name === me) return;
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = `DM: ${name}`;
+        targetSelect.appendChild(opt);
+      });
+      if (Array.from(targetSelect.options).some((o) => o.value === currentTarget)) {
+        targetSelect.value = currentTarget;
+      }
+    }
+
+    function renderChatStream() {
+      const me = state.session ? state.session.username : null;
+      chatStream.innerHTML = '';
+
+      state.messages.forEach((m) => {
+        if (m.kind === 'system') {
+          const sys = document.createElement('div');
+          sys.className = 'flex justify-center my-2';
+          const pill = document.createElement('span');
+          pill.className = 'rounded-full bg-studio-surface border border-studio-border px-3 py-1 text-[11px] font-mono text-slate-400';
+          pill.textContent = `${m.text}`;
+          sys.appendChild(pill);
+          chatStream.appendChild(sys);
+          return;
+        }
+
+        const isMine = m.sender === me;
+        const isDM = m.target !== 'EVERYONE';
+        const wrap = document.createElement('div');
+        wrap.className = `flex flex-col ${isMine ? 'items-end' : 'items-start'}`;
+
+        const meta = document.createElement('div');
+        meta.className = 'flex items-center gap-2 mb-1 px-1 text-[11px]';
+        const senderEl = document.createElement('span');
+        senderEl.className = `font-mono font-semibold ${isMine ? 'text-indigo-300' : 'text-slate-300'}`;
+        senderEl.textContent = m.sender;
+        meta.appendChild(senderEl);
+
+        if (isDM) {
+          const dmBadge = document.createElement('span');
+          dmBadge.className = 'px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25 font-mono text-[10px]';
+          dmBadge.textContent = `-> ${m.target}`;
+          meta.appendChild(dmBadge);
+        }
+
+        const timeEl = document.createElement('span');
+        timeEl.className = 'text-slate-600 font-mono';
+        timeEl.textContent = formatTime(m.ts);
+        meta.appendChild(timeEl);
+
+        const bubble = document.createElement('div');
+        bubble.className = isMine
+          ? 'max-w-[85%] sm:max-w-[70%] rounded-2xl rounded-tr-sm bg-indigo-600 text-white px-4 py-2.5 text-sm shadow-md shadow-indigo-900/20'
+          : 'max-w-[85%] sm:max-w-[70%] rounded-2xl rounded-tl-sm bg-studio-surface border border-studio-border text-slate-100 px-4 py-2.5 text-sm';
+        bubble.textContent = m.text;
+
+        wrap.appendChild(meta);
+        wrap.appendChild(bubble);
+        chatStream.appendChild(wrap);
+      });
+
+      chatStream.scrollTop = chatStream.scrollHeight;
+    }
+
+    function renderFrameLog() {
+      frameLog.innerHTML = '';
+      state.frames.forEach((f) => {
+        const card = document.createElement('div');
+        const dirClass = f.direction === 'OUT'
+          ? 'border-indigo-500/30 bg-indigo-500/5'
+          : 'border-emerald-500/30 bg-emerald-500/5';
+        card.className = `rounded-lg border ${dirClass} p-2 break-all`;
+
+        const head = document.createElement('div');
+        head.className = 'flex items-center justify-between text-[10px] mb-1';
+        const badge = document.createElement('span');
+        badge.className = f.direction === 'OUT' ? 'text-indigo-300 font-semibold' : 'text-emerald-300 font-semibold';
+        badge.textContent = `${f.direction === 'OUT' ? '▲ OUT' : '▼ IN'} · ${f.type}`;
+        const ts = document.createElement('span');
+        ts.className = 'text-slate-500';
+        ts.textContent = formatTime(f.ts);
+        head.appendChild(badge);
+        head.appendChild(ts);
+
+        const line = document.createElement('div');
+        line.className = 'text-slate-300';
+        line.textContent = f.encoded;
+
+        card.appendChild(head);
+        card.appendChild(line);
+        frameLog.appendChild(card);
+      });
+      frameLog.scrollTop = frameLog.scrollHeight;
+    }
+
+    // =========================================================
+    // EVENT LISTENERS — JOIN VIEW
+    // =========================================================
+    sessionIdInput.addEventListener('input', () => {
+      const cleaned = sessionIdInput.value.replace(/\D/g, '').slice(0, 6);
+      sessionIdInput.value = cleaned;
+      idCharCounter.textContent = `${cleaned.length}/6`;
+      idFieldError.classList.add('hidden');
+      sessionIdInput.classList.remove('border-rose-500');
+    });
+
+    generateIdBtn.addEventListener('click', () => {
+      const id = generateSessionId();
+      sessionIdInput.value = id;
+      idCharCounter.textContent = '6/6';
+      idFieldError.classList.add('hidden');
+      sessionIdInput.classList.remove('border-rose-500');
+    });
+
+    generateUserBtn.addEventListener('click', () => {
+      usernameInput.value = '';
+      usernameInput.placeholder = generateUsername();
+      usernameFieldError.classList.add('hidden');
+      usernameInput.classList.remove('border-rose-500');
+      renderTakenChips();
+    });
+
+    usernameInput.addEventListener('input', () => {
+      usernameFieldError.classList.add('hidden');
+      usernameInput.classList.remove('border-rose-500');
+      renderTakenChips();
+    });
+
+    privateKeyInput.addEventListener('input', updateJoinModeBadge);
+
+    joinForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearJoinErrors();
+
+      const rawId = sessionIdInput.value.trim();
+      const rawUser = usernameInput.value.trim();
+      const rawKey = privateKeyInput.value.trim();
+
+      // Validate 6-digit Session ID (100000-999999)
+      if (!/^\d{6}$/.test(rawId) || Number(rawId) < 100000) {
+        idFieldError.textContent = 'Enter a valid 6-digit ID (100000–999999) or click Generate.';
+        idFieldError.classList.remove('hidden');
+        sessionIdInput.classList.add('border-rose-500');
+        joinErrorText.textContent = 'Not all data is properly filled in!';
+        joinErrorBanner.classList.remove('hidden');
+        return;
+      }
+
+      // Resolve Username or check collision
+      let resolvedUser = rawUser;
+      if (!resolvedUser || resolvedUser.toLowerCase() === 'nousername') {
+        resolvedUser = usernameInput.placeholder || generateUsername();
+      } else if (state.activeMembers.has(resolvedUser)) {
+        usernameFieldError.textContent = `"${resolvedUser}" is already taken. Choose another or leave blank.`;
+        usernameFieldError.classList.remove('hidden');
+        usernameInput.classList.add('border-rose-500');
+        joinErrorText.textContent = 'Pick a username, or generate one!';
+        joinErrorBanner.classList.remove('hidden');
+        return;
+      }
+
+      // Commit Session & Transition to Main Session Page
+      const isPublic = rawKey.length === 0;
+      state.session = { id: rawId, username: resolvedUser, isPublic, privateKey: rawKey };
+      state.activeMembers.add(resolvedUser);
+      state.seq = 0;
+      state.frames = [];
+      state.messages = [];
+
+      // Update Header
+      navSessionId.textContent = rawId;
+      navUsername.textContent = resolvedUser;
+      if (isPublic) {
+        navModeBadge.textContent = 'Public';
+        navModeBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25';
+      } else {
+        navModeBadge.textContent = 'Private';
+        navModeBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25';
+      }
+
+      setConnectionStatus('connected');
+      renderMembers();
+
+      // Emit LOGIN & HELLO frames
+      recordFrame('LOGIN', resolvedUser, 'SERVER', isPublic ? 'PUBLIC' : 'PRIVATE_KEY_HASH', 'OUT');
+      recordFrame('ACK', 'SERVER', resolvedUser, 'LOGGED_IN', 'IN');
+      recordFrame('HELLO', resolvedUser, 'SERVER', 'CLIENT_READY', 'OUT');
+      recordFrame('ACK', 'SERVER', resolvedUser, 'READY', 'IN');
+
+      pushChatMessage({
+        kind: 'system',
+        text: `Joined session ${rawId} (${isPublic ? 'Public' : 'Private'}) as ${resolvedUser}`,
+      });
+      pushChatMessage({
+        sender: 'maestro_k',
+        target: 'EVERYONE',
+        text: `Welcome in, ${resolvedUser}! Ready whenever you want to sync.`,
+      });
+
+      joinView.classList.add('hidden');
+      sessionView.classList.remove('hidden');
+    });
+
+    // =========================================================
+    // EVENT LISTENERS — SESSION WORKSPACE
+    // =========================================================
+    leaveSessionBtn.addEventListener('click', () => {
+      if (state.session) {
+        state.activeMembers.delete(state.session.username);
+        state.session = null;
+      }
+      sessionView.classList.add('hidden');
+      joinView.classList.remove('hidden');
+      usernameInput.value = '';
+      usernameInput.placeholder = generateUsername();
+      renderTakenChips();
+    });
+
+    toggleFramesBtn.addEventListener('click', () => {
+      frameDrawer.classList.toggle('hidden');
+      frameDrawer.classList.toggle('flex');
+    });
+
+    clearFramesBtn.addEventListener('click', () => {
+      state.frames = [];
+      renderFrameLog();
+    });
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!state.session) return;
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+      const target = targetSelect.value || 'EVERYONE';
+      const seq = recordFrame('MSG', state.session.username, target, text, 'OUT');
+      pushChatMessage({ sender: state.session.username, target, text, seq });
+      chatInput.value = '';
+
+      setTimeout(() => {
+        if (!state.session) return;
+        recordFrame('ACK', 'SERVER', state.session.username, `DELIVERED:${seq}`, 'IN');
+      }, 90);
+    });
+
+    simJoinBtn.addEventListener('click', () => {
+      const candidate = state.simPool.find((n) => !state.activeMembers.has(n))
+        || `guest_${Math.floor(100 + Math.random() * 900)}`;
+      state.activeMembers.add(candidate);
+      renderMembers();
+      recordFrame('HELLO', candidate, 'SERVER', 'JOINED', 'IN');
+      pushChatMessage({ kind: 'system', text: `${candidate} joined the session.` });
+    });
+
+    simLeaveBtn.addEventListener('click', () => {
+      const me = state.session ? state.session.username : null;
+      const removable = Array.from(state.activeMembers).filter((m) => m !== me);
+      if (removable.length === 0) return;
+      const target = removable[removable.length - 1];
+      state.activeMembers.delete(target);
+      renderMembers();
+      recordFrame('ACK', 'SERVER', 'EVERYONE', `LEFT:${target}`, 'IN');
+      pushChatMessage({ kind: 'system', text: `${target} left the session.` });
+    });
+
+    pingBtn.addEventListener('click', () => {
+      if (!state.session || state.reconnecting) return;
+      recordFrame('PING', state.session.username, 'SERVER', 'HEARTBEAT', 'OUT');
+      const rtt = 11 + Math.floor(Math.random() * 24);
+      const offset = (Math.random() * 6 - 3).toFixed(1);
+      setTimeout(() => {
+        if (!state.session) return;
+        state.latencyMs = rtt;
+        state.clockOffsetMs = Number(offset);
+        latencyReadout.textContent = `${rtt} ms`;
+        clockOffsetReadout.textContent = `${Number(offset) >= 0 ? '+' : ''}${offset} ms`;
+        recordFrame('PONG', 'SERVER', state.session.username, `RTT=${rtt}ms`, 'IN');
+      }, rtt * 2);
+    });
+
+    reconnectBtn.addEventListener('click', () => {
+      if (!state.session || state.reconnecting) return;
+      state.reconnecting = true;
+      setConnectionStatus('reconnecting');
+      pushChatMessage({ kind: 'system', text: 'Connection lost — Reconnecting...' });
+      recordFrame('ERROR', 'SERVER', state.session.username, 'LINK_DROP', 'IN');
+
+      setTimeout(() => {
+        if (!state.session) { state.reconnecting = false; return; }
+        setConnectionStatus('syncing');
+        pushChatMessage({ kind: 'system', text: 'Syncing clocks...' });
+        recordFrame('PING', state.session.username, 'SERVER', 'CLOCK_SYNC', 'OUT');
+
+        setTimeout(() => {
+          if (!state.session) { state.reconnecting = false; return; }
+          const rtt = 12 + Math.floor(Math.random() * 14);
+          const offset = (Math.random() * 3 - 1.5).toFixed(1);
+          latencyReadout.textContent = `${rtt} ms`;
+          clockOffsetReadout.textContent = `${Number(offset) >= 0 ? '+' : ''}${offset} ms`;
+          setConnectionStatus('connected');
+          recordFrame('PONG', 'SERVER', state.session.username, `SYNCED_OFFSET=${offset}ms`, 'IN');
+          pushChatMessage({ kind: 'system', text: 'Connected & clock synchronized.' });
+          state.reconnecting = false;
+        }, 1200);
+      }, 1200);
+    });
+
+    // =========================================================
+    // BOOTSTRAP
+    // =========================================================
+    usernameInput.placeholder = generateUsername();
+    renderTakenChips();
+    updateJoinModeBadge();
+  </script>
+</body>
+</html>
