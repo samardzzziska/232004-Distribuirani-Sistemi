@@ -31,9 +31,3 @@ Development in progress.
 
 - `backend/` — Java session communication core.
 - `frontend/` — HTML-based collaborative studio interface.
-
-## Technologies
-
-- Java
-- HTML5
-- JavaScript
